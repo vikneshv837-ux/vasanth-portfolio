@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Contact | Vasanth{% endblock %}
+
+{% block content %}
+
+<section class="page-section">
+    <div class="container">
+
+        <div class="section-header">
+            <p class="section-label"><span>//</span> get in touch</p>
+            <h2 class="section-title">Contact <span class="accent">Me</span></h2>
+            <p class="section-sub">Have a project in mind or just want to say hello? I'd love to hear from you.</p>
+        </div>
+
+        <div class="contact-layout">
+
+            <!-- Contact Info -->
+            <div class="contact-info">
+                <h3 class="contact-info-title">Let's Talk</h3>
+                <p class="contact-info-desc">
+                    I'm currently available for freelance work and full-time opportunities.
+                    Whether you have a project to discuss or just want to connect — my inbox is always open.
+                </p>
+
+                <div class="contact-items">
+                    <div class="contact-item">
+                        <div class="contact-item-icon">📧</div>
+                        <div>
+                            <span class="ci-label">Email</span>
+                            <a href="mailto:vikneshvasanth@gmail.com" class="ci-value">vikneshvasanth@gmail.com</a>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-item-icon">📍</div>
+                        <div>
+                            <span class="ci-label">Location</span>
+                            <span class="ci-value">Tirunelveli, Tamil Nadu, India</span>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-item-icon">⏰</div>
+                        <div>
+                            <span class="ci-label">Availability</span>
+                            <span class="ci-value">Mon – Sat, 9 AM – 7 PM IST</span>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-item-icon">💬</div>
+                        <div>
+                            <span class="ci-label">Response Time</span>
+                            <span class="ci-value">Usually within 24 hours</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="contact-socials">
+                    <p class="contact-socials-label">Find me on</p>
+                    <div class="contact-social-btns">
+                        <a href="https://github.com/vikneshv837-ux" class="csb">GitHub</a>
+                        <a href="https://www.linkedin.com/in/vikneshvasanth93/" class="csb">LinkedIn</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Form -->
+            <div class="contact-form-wrap">
+                <div class="form-card">
+                    <div class="form-card-header">
+                        <span class="form-card-icon">✉️</span>
+                        <h3>Send a Message</h3>
+                    </div>
+
+                    <form action="{{ url_for('contact') }}" method="POST" id="contactForm">
+
+                        <div class="form-group">
+                            <label for="name">Your Name <span class="req">*</span></label>
+                            <div class="input-wrap">
+                                <span class="input-icon">👤</span>
+                                <input type="text" id="name" name="name"
+                                       placeholder="Enter your full name" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Email Address <span class="req">*</span></label>
+                            <div class="input-wrap">
+                                <span class="input-icon">📧</span>
+                                <input type="email" id="email" name="email"
+                                       placeholder="yourname@domain.com" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="subject">Subject</label>
+                            <div class="input-wrap">
+                                <span class="input-icon">📌</span>
+                                <input type="text" id="subject" name="subject"
+                                       placeholder="Project inquiry, Collaboration...">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="message">Message <span class="req">*</span></label>
+                            <textarea id="message" name="message" rows="5"
+                                      placeholder="Tell me about your project or just say hi!" required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                            Send Message
+                        </button>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

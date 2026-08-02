@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Qualification | Vasanth{% endblock %}
+
+{% block content %}
+
+<section class="page-section">
+    <div class="container">
+
+        <div class="section-header">
+            <p class="section-label"><span>//</span> my journey</p>
+            <h2 class="section-title">Education & <span class="accent">Experience</span></h2>
+            <p class="section-sub">My academic background, certifications, and professional experience.</p>
+        </div>
+
+        <!-- Timeline Filter -->
+        <div class="filter-tabs" style="margin-bottom: 3.5rem;">
+            <button class="tab-btn active" data-filter="all">All</button>
+            <button class="tab-btn" data-filter="education">Education</button>
+            <button class="tab-btn" data-filter="certification">Certifications</button>
+            <button class="tab-btn" data-filter="experience">Experience</button>
+        </div>
+
+        <!-- Timeline -->
+        <div class="timeline" id="timeline">
+            {% for q in qualifications %}
+            <div class="timeline-item" data-type="{{ q.type }}">
+                <div class="timeline-connector">
+                    <div class="timeline-dot">{{ q.icon }}</div>
+                    {% if not loop.last %}
+                    <div class="timeline-line"></div>
+                    {% endif %}
+                </div>
+                <div class="timeline-card">
+                    <div class="tl-card-inner">
+                        <div class="tl-header">
+                            <div class="tl-title-block">
+                                <span class="tl-type-badge tl-{{ q.type }}">{{ q.type | capitalize }}</span>
+                                <h3 class="tl-title">{{ q.title }}</h3>
+                            </div>
+                            <div class="tl-year">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20 3h-1V1h-2v2H7V1H5v2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 18H4V8h16v13z"/></svg>
+                                {{ q.year }}
+                            </div>
+                        </div>
+                        <div class="tl-institution">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg>
+                            {{ q.institution }}
+                        </div>
+                        <p class="tl-desc">{{ q.description }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Timeline filter
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        const filter = this.dataset.filter;
+        document.querySelectorAll('.timeline-item').forEach((item, i) => {
+            const show = filter === 'all' || item.dataset.type === filter;
+            item.style.display = show ? 'grid' : 'none';
+        });
+    });
+});
+
+// Scroll reveal for timeline items
+const tlObs = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+            setTimeout(() => {
+                entry.target.classList.add('tl-visible');
+            }, i * 100);
+            tlObs.unobserve(entry.target);
+        }
+    });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.timeline-item').forEach(item => tlObs.observe(item));
+</script>
+{% endblock %}

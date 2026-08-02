@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Skills | Vasanth{% endblock %}
+
+{% block content %}
+
+<section class="page-section">
+    <div class="container">
+
+        <div class="section-header">
+            <p class="section-label"><span>//</span> expertise</p>
+            <h2 class="section-title">My <span class="accent">Skills</span></h2>
+            <p class="section-sub">Technologies and tools I work with to bring projects to life.</p>
+        </div>
+
+        <!-- Categorized Skills Grid -->
+        {% for group in skills_categories %}
+        <div class="skill-category-group">
+            <div class="category-header">
+                <span class="category-icon">{{ group.icon }}</span>
+                <h3 class="category-title">{{ group.category }}</h3>
+                <span class="category-count">{{ group.skills|length }} Skills</span>
+            </div>
+
+            <div class="skills-grid">
+                {% for skill in group.skills %}
+                <div class="skill-card" data-level="{{ skill.level }}">
+                    <div class="skill-header">
+                        <div class="skill-icon-wrap" style="background: {{ skill.color }}18;">
+                            <span class="skill-icon">{{ skill.icon }}</span>
+                        </div>
+                        <div class="skill-info">
+                            <h3 class="skill-name">{{ skill.name }}</h3>
+                            <span class="skill-percent" data-target="{{ skill.level }}">0%</span>
+                        </div>
+                    </div>
+                    <div class="skill-bar-wrap">
+                        <div class="skill-bar-bg">
+                            <div class="skill-bar-fill" data-width="{{ skill.level }}"
+                                 style="background: linear-gradient(90deg, {{ skill.color }}, {{ skill.color }}88);">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="skill-level-label">
+                        {% if skill.level >= 90 %}
+                            <span style="color: #22c55e;">Expert</span>
+                        {% elif skill.level >= 80 %}
+                            <span style="color: #00d4ff;">Advanced</span>
+                        {% elif skill.level >= 70 %}
+                            <span style="color: #a855f7;">Proficient</span>
+                        {% else %}
+                            <span style="color: #f59e0b;">Intermediate</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+
+        <!-- Additional tech strip -->
+        <div class="tech-strip-section">
+            <p class="section-label" style="margin-bottom:1.5rem;"><span>//</span> also familiar with</p>
+            <div class="tech-strip">
+                {% set extras = ['Git & GitHub', 'REST APIs', 'PostgreSQL', 'SQLite', 'Linux', 'VS Code', 'Postman', 'Bootstrap', 'Jinja2', 'JSON', 'Agile / Scrum', 'CI/CD Basics'] %}
+                {% for tech in extras %}
+                    <span class="tech-pill">{{ tech }}</span>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Animate progress bars when visible
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            const card = entry.target;
+            const bar = card.querySelector('.skill-bar-fill');
+            const pct = card.querySelector('.skill-percent');
+            const target = parseInt(bar.dataset.width);
+            let current = 0;
+
+            bar.style.width = '0%';
+            setTimeout(() => {
+                bar.style.transition = 'width 1.2s cubic-bezier(0.4, 0, 0.2, 1)';
+                bar.style.width = target + '%';
+            }, 150);
+
+            const countUp = setInterval(() => {
+                if (current < target) {
+                    current += 2;
+                    pct.textContent = Math.min(current, target) + '%';
+                } else {
+                    clearInterval(countUp);
+                }
+            }, 25);
+
+            observer.unobserve(card);
+        }
+    });
+}, { threshold: 0.3 });
+
+document.querySelectorAll('.skill-card').forEach(card => observer.observe(card));
+</script>
+{% endblock %}

@@ -1,0 +1,188 @@
+
+
+
+
+
+{% extends "base.html" %}
+{% block title %}Vasanth | Full Stack Developer{% endblock %}
+
+{% block content %}
+
+<!-- ═══════════════════════════════════ HERO ══ -->
+<section class="hero" id="hero">
+
+    <!-- Animated grid background overlay -->
+    <div class="hero-grid-overlay"></div>
+
+    <div class="hero-content">
+        <div class="hero-left">
+
+            <div class="hero-badge">
+                <span class="badge-dot"></span>
+                Available for freelance work
+            </div>
+
+            <h1 class="hero-title">
+                Hi, I'm <span class="shiny-pill"><span class="hero-name">Vasanth</span></span>
+            </h1>
+
+            <div class="hero-subtitle">
+                <span class="subtitle-prefix">I'm a </span>
+                <span class="typed-text" id="typedText"></span>
+                <span class="typed-cursor">|</span>
+            </div>
+
+            <p class="hero-desc">
+                I build exceptional digital experiences — from pixel-perfect frontends to robust backend systems.
+                Passionate about clean code, creative problem-solving, and bringing ideas to life on the web.
+            </p>
+
+            <div class="hero-cta">
+                <a href="{{ url_for('static', filename='images/Vasanth_Full_Stack_developer.pdf') }}"
+                   download="Vasanth_Full_Stack_developer.pdf" class="btn btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 20h14v-2H5v2zm0-10h4v6h6v-6h4l-7-7-7 7z"/></svg>
+                    Download Resume
+                </a>
+                <a href="{{ url_for('projects_page') }}" class="btn btn-outline">
+                    View Projects
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                </a>
+            </div>
+
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <span class="stat-num" data-count="6">0</span>
+                    <span class="stat-label">Projects Built</span>
+                </div>
+                <div class="stat-sep"></div>
+                <div class="hero-stat">
+                    <span class="stat-num" data-count="8">0</span>
+                    <span class="stat-label">Technologies</span>
+                </div>
+                <div class="stat-sep"></div>
+                <div class="hero-stat">
+                    <span class="stat-num" data-count="6">0</span>
+                    <span class="stat-label">month training</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-right">
+            <div class="hero-visual">
+                <div class="profile-hero-frame">
+                    <!-- Soft Background Glow Aura -->
+                    <div class="profile-glow-ring"></div>
+                    <div class="profile-glow-ring ring-2"></div>
+
+                    <!-- 3D Popout Avatar (Head Popping Out of Circle) -->
+                    <div class="popout-avatar">
+                        <!-- Circle Base (Clips body inside glowing circle) -->
+                        <div class="popout-circle-bg">
+                            <img src="{{ url_for('static', filename='images/vasanth.png') }}" alt="Vasanth" class="popout-img-body">
+                        </div>
+                        
+                        <!-- Head Popout (Sticks up out of top of circle) -->
+                        <img src="{{ url_for('static', filename='images/vasanth.png') }}" alt="Vasanth" class="popout-img-head">
+                    </div>
+
+                    <!-- Floating Status Tag -->
+                    <div class="profile-status-tag">
+                        <span class="status-indicator"></span>
+                        <span class="status-text">Full Stack Dev 💻</span>
+                    </div>
+                </div>
+
+                <!-- Floating tech badges -->
+                <div class="float-badge fb1">Python 🐍</div>
+                <div class="float-badge fb2">Flask ⚡</div>
+                <div class="float-badge fb3">JS 💛</div>
+                <div class="float-badge fb4">HTML 🌐</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scroll hint -->
+    <div class="scroll-hint">
+        <span>Scroll</span>
+        <div class="scroll-line"></div>
+    </div>
+</section>
+
+<!-- ════════════════════════════ QUICK OVERVIEW ══ -->
+<section class="overview-section">
+    <div class="container">
+        <div class="overview-grid">
+            <div class="ov-card">
+                <div class="ov-icon">🎨</div>
+                <h3>Frontend Dev</h3>
+                <p>Crafting pixel-perfect, responsive interfaces with HTML, CSS and modern JavaScript.</p>
+                <a href="{{ url_for('projects_page') }}" class="ov-link">See Projects →</a>
+            </div>
+            <div class="ov-card ov-card-featured">
+                <div class="ov-icon">⚡</div>
+                <h3>Backend Dev</h3>
+                <p>Building robust APIs and web applications with Python, Flask and Django frameworks.</p>
+                <a href="{{ url_for('projects_page') }}" class="ov-link">See Projects →</a>
+            </div>
+            <div class="ov-card">
+                <div class="ov-icon">🔧</div>
+                <h3>Problem Solver</h3>
+                <p>Turning complex problems into elegant, maintainable solutions with clean code practices.</p>
+                <a href="{{ url_for('skills_page') }}" class="ov-link">View Skills →</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Typing effect
+    const phrases = [
+        'Full Stack Developer',
+        'Python Engineer',
+        'Flask Developer',
+        'UI/UX Enthusiast',
+        'Problem Solver',
+        'Open Source Contributor'
+    ];
+    let phraseIndex = 0, charIndex = 0, deleting = false;
+
+    function typeEffect() {
+        const el = document.getElementById('typedText');
+        const current = phrases[phraseIndex];
+        if (!deleting) {
+            el.textContent = current.slice(0, ++charIndex);
+            if (charIndex === current.length) {
+                deleting = true;
+                setTimeout(typeEffect, 2000);
+                return;
+            }
+        } else {
+            el.textContent = current.slice(0, --charIndex);
+            if (charIndex === 0) {
+                deleting = false;
+                phraseIndex = (phraseIndex + 1) % phrases.length;
+            }
+        }
+        setTimeout(typeEffect, deleting ? 60 : 100);
+    }
+    typeEffect();
+
+    // Count-up animation for stats
+    document.querySelectorAll('.stat-num').forEach(el => {
+        const target = parseInt(el.dataset.count);
+        let current = 0;
+        const step = () => {
+            if (current < target) {
+                el.textContent = ++current;
+                setTimeout(step, 120);
+            } else {
+                el.textContent = target + '+';
+            }
+        };
+        setTimeout(step, 600);
+    });
+</script>
+{% endblock %}
