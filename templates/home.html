@@ -4,7 +4,7 @@
 
 
 {% extends "base.html" %}
-{% block title %}Vasanth | Full Stack Developer{% endblock %}
+{% block title %}Vasanth | Full Stack Developer &amp; Digital Marketing Executive{% endblock %}
 
 {% block content %}
 
@@ -33,16 +33,48 @@
             </div>
 
             <p class="hero-desc">
-                I build exceptional digital experiences — from pixel-perfect frontends to robust backend systems.
-                Passionate about clean code, creative problem-solving, and bringing ideas to life on the web.
+                I build exceptional web experiences and grow them online — combining full-stack development with
+                Digital Marketing, SEO, Google &amp; Meta Ads, and analytics to turn ideas into measurable results.
             </p>
 
             <div class="hero-cta">
-                <a href="{{ url_for('static', filename='images/Vasanth_Full_Stack_developer.pdf') }}"
-                   download="Vasanth_Full_Stack_developer.pdf" class="btn btn-primary">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 20h14v-2H5v2zm0-10h4v6h6v-6h4l-7-7-7 7z"/></svg>
-                    Download Resume
-                </a>
+                <div class="resume-dropdown" id="resumeDropdown">
+                    <button type="button" class="btn btn-primary resume-toggle" id="resumeToggle"
+                        aria-haspopup="true" aria-expanded="false">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 20h14v-2H5v2zm0-10h4v6h6v-6h4l-7-7-7 7z"/></svg>
+                        Download Resume
+                        <svg class="resume-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="resume-menu" id="resumeMenu" role="menu">
+                        <a href="https://drive.google.com/uc?export=download&amp;id=1CTfH2R6xZu8vsYeTNw9yAfh-nY6wzuME"
+                           target="_blank" rel="noopener noreferrer" class="resume-item" role="menuitem">
+                            <span class="resume-item-icon">🚀</span>
+                            <span class="resume-item-text">
+                                <strong>Full Stack + Digital Marketing</strong>
+                                <small>Combined Resume (PDF)</small>
+                            </span>
+                            <span class="resume-dl-arrow">↓</span>
+                        </a>
+                        <a href="https://drive.google.com/uc?export=download&amp;id=1EN2z7TZtWbIfLG77Gw7W6gu_S4dSlTwq"
+                           target="_blank" rel="noopener noreferrer" class="resume-item" role="menuitem">
+                            <span class="resume-item-icon">📈</span>
+                            <span class="resume-item-text">
+                                <strong>Digital Marketing &amp; SEO</strong>
+                                <small>SEO &amp; Ads Resume (PDF)</small>
+                            </span>
+                            <span class="resume-dl-arrow">↓</span>
+                        </a>
+                        <a href="https://drive.google.com/uc?export=download&amp;id=1KJXbjdfHi5LOflRJu5ReVcsUrCpFcys4"
+                           target="_blank" rel="noopener noreferrer" class="resume-item" role="menuitem">
+                            <span class="resume-item-icon">💻</span>
+                            <span class="resume-item-text">
+                                <strong>Full Stack Developer</strong>
+                                <small>Developer Resume (PDF)</small>
+                            </span>
+                            <span class="resume-dl-arrow">↓</span>
+                        </a>
+                    </div>
+                </div>
                 <a href="{{ url_for('projects_page') }}" class="btn btn-outline">
                     View Projects
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
@@ -51,13 +83,13 @@
 
             <div class="hero-stats">
                 <div class="hero-stat">
-                    <span class="stat-num" data-count="6">0</span>
+                    <span class="stat-num" data-count="7">0</span>
                     <span class="stat-label">Projects Built</span>
                 </div>
                 <div class="stat-sep"></div>
                 <div class="hero-stat">
-                    <span class="stat-num" data-count="8">0</span>
-                    <span class="stat-label">Technologies</span>
+                    <span class="stat-num" data-count="25">0</span>
+                    <span class="stat-label">Skills &amp; Tools</span>
                 </div>
                 <div class="stat-sep"></div>
                 <div class="hero-stat">
@@ -88,15 +120,15 @@
                     <!-- Floating Status Tag -->
                     <div class="profile-status-tag">
                         <span class="status-indicator"></span>
-                        <span class="status-text">Full Stack Dev 💻</span>
+                        <span class="status-text">Full Stack &amp; SEO 💻</span>
                     </div>
                 </div>
 
                 <!-- Floating tech badges -->
                 <div class="float-badge fb1">Python 🐍</div>
                 <div class="float-badge fb2">Flask ⚡</div>
-                <div class="float-badge fb3">JS 💛</div>
-                <div class="float-badge fb4">HTML 🌐</div>
+                <div class="float-badge fb3">SEO 📈</div>
+                <div class="float-badge fb4">Google Ads 🎯</div>
             </div>
         </div>
     </div>
@@ -125,9 +157,9 @@
                 <a href="{{ url_for('projects_page') }}" class="ov-link">See Projects →</a>
             </div>
             <div class="ov-card">
-                <div class="ov-icon">🔧</div>
-                <h3>Problem Solver</h3>
-                <p>Turning complex problems into elegant, maintainable solutions with clean code practices.</p>
+                <div class="ov-icon">📣</div>
+                <h3>Digital Marketing &amp; SEO</h3>
+                <p>Driving traffic and growth with On-Page, Off-Page &amp; Technical SEO, Google Ads, Meta Ads, WordPress, and Google Analytics.</p>
                 <a href="{{ url_for('skills_page') }}" class="ov-link">View Skills →</a>
             </div>
         </div>
@@ -141,11 +173,11 @@
     // Typing effect
     const phrases = [
         'Full Stack Developer',
+        'Digital Marketing & SEO Executive',
         'Python Engineer',
-        'Flask Developer',
-        'UI/UX Enthusiast',
-        'Problem Solver',
-        'Open Source Contributor'
+        'SEO Specialist',
+        'Google & Meta Ads Strategist',
+        'Flask Developer'
     ];
     let phraseIndex = 0, charIndex = 0, deleting = false;
 
@@ -169,6 +201,35 @@
         setTimeout(typeEffect, deleting ? 60 : 100);
     }
     typeEffect();
+
+    // Resume dropdown selector
+    const resumeDropdown = document.getElementById('resumeDropdown');
+    const resumeToggle = document.getElementById('resumeToggle');
+    if (resumeDropdown && resumeToggle) {
+        resumeToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isOpen = resumeDropdown.classList.toggle('open');
+            resumeToggle.setAttribute('aria-expanded', isOpen);
+        });
+        resumeDropdown.querySelectorAll('.resume-item').forEach(item => {
+            item.addEventListener('click', () => {
+                resumeDropdown.classList.remove('open');
+                resumeToggle.setAttribute('aria-expanded', 'false');
+            });
+        });
+        document.addEventListener('click', (e) => {
+            if (!resumeDropdown.contains(e.target)) {
+                resumeDropdown.classList.remove('open');
+                resumeToggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                resumeDropdown.classList.remove('open');
+                resumeToggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+    }
 
     // Count-up animation for stats
     document.querySelectorAll('.stat-num').forEach(el => {

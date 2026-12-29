@@ -72,6 +72,16 @@ projects = [
         'color': '#ef4444',
         'link': '#'
     },
+    {
+        'id': 7,
+        'title': 'LearnWeb – SEO & Digital Marketing Learning Platform',
+        'category': 'Digital Marketing & SEO',
+        'description': 'Developed and managed a Digital Marketing and SEO learning platform with WordPress. Performed keyword research, content optimization, On-Page SEO, and optimized Meta Tags, Sitemap, Robots.txt, images, and page speed using Google Search Console and Google Analytics.',
+        'technologies': ['WordPress', 'On-Page SEO', 'Keyword Research', 'Google Analytics', 'Google Search Console'],
+        'icon': '📈',
+        'color': '#22c55e',
+        'link': 'https://learnweb.unaux.com/'
+    },
 ]
 
 # ─── Skills Data ───────────────────────────────────────────────────────────────
@@ -111,6 +121,30 @@ skills_categories = [
         'icon': '⚙️',
         'skills': [
             {'name': 'n8n Automation', 'level': 85, 'icon': '⚡', 'color': '#ff6d5a'},
+        ]
+    },
+    {
+        'category': 'SEO & Analytics',
+        'icon': '🔍',
+        'skills': [
+            {'name': 'On-Page SEO',           'level': 90, 'icon': '📄', 'color': '#22c55e'},
+            {'name': 'Off-Page SEO',          'level': 85, 'icon': '🔗', 'color': '#10b981'},
+            {'name': 'Technical SEO',         'level': 84, 'icon': '🛠️', 'color': '#00d4ff'},
+            {'name': 'Keyword Research',      'level': 88, 'icon': '🔑', 'color': '#f59e0b'},
+            {'name': 'Google Analytics',      'level': 85, 'icon': '📊', 'color': '#e37400'},
+            {'name': 'Google Search Console', 'level': 86, 'icon': '📈', 'color': '#4285f4'},
+        ]
+    },
+    {
+        'category': 'Digital Marketing & Tools',
+        'icon': '📣',
+        'skills': [
+            {'name': 'Google Ads',       'level': 84, 'icon': '🎯', 'color': '#4285f4'},
+            {'name': 'Meta Ads Manager', 'level': 82, 'icon': '📱', 'color': '#1877f2'},
+            {'name': 'Mailchimp',        'level': 80, 'icon': '✉️', 'color': '#ffe01b'},
+            {'name': 'WordPress',        'level': 85, 'icon': '📝', 'color': '#21759b'},
+            {'name': 'Canva',            'level': 86, 'icon': '🎨', 'color': '#00c4cc'},
+            {'name': 'CapCut',           'level': 80, 'icon': '🎬', 'color': '#a855f7'},
         ]
     }
 ]
