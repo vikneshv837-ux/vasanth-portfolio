@@ -4,6 +4,36 @@
 
 document.addEventListener('DOMContentLoaded', () => {
 
+    // ── Night / Morning Theme Switch ──────────────────────
+    const themeToggle = document.getElementById('themeToggle');
+    const isLightMode = () => document.documentElement.getAttribute('data-theme') === 'light';
+
+    function applyTheme(mode) {
+        if (mode === 'light') {
+            document.documentElement.setAttribute('data-theme', 'light');
+            if (themeToggle) {
+                themeToggle.setAttribute('aria-checked', 'true');
+                themeToggle.setAttribute('title', 'Switch to Night mode');
+            }
+        } else {
+            document.documentElement.removeAttribute('data-theme');
+            if (themeToggle) {
+                themeToggle.setAttribute('aria-checked', 'false');
+                themeToggle.setAttribute('title', 'Switch to Morning mode');
+            }
+        }
+        try { localStorage.setItem('portfolio-theme', mode); } catch (e) {}
+    }
+
+    // Sync initial ARIA state
+    applyTheme(isLightMode() ? 'light' : 'dark');
+
+    if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+            applyTheme(isLightMode() ? 'dark' : 'light');
+        });
+    }
+
     // ── Custom Cursor ─────────────────────────────────────
     const cursor = document.getElementById('cursor');
     const cursorFollower = document.getElementById('cursorFollower');
@@ -61,23 +91,33 @@ document.addEventListener('DOMContentLoaded', () => {
             reset() {
                 this.x     = Math.random() * canvas.width;
                 this.y     = Math.random() * canvas.height;
-                this.vx    = (Math.random() - 0.5) * 0.3;
-                this.vy    = (Math.random() - 0.5) * 0.3;
-                this.size  = Math.random() * 2 + 0.5;
-                this.alpha = Math.random() * 0.6 + 0.1;
-                this.color = Math.random() > 0.6 ? '#00d4ff' : '#a855f7';
+                this.vx    = (Math.random() - 0.5) * 0.45;
+                this.vy    = (Math.random() - 0.5) * 0.45;
+                this.size  = Math.random() * 2.2 + 0.8;
+                this.alpha = Math.random() * 0.65 + 0.2;
+                this.color = Math.random() > 0.5 ? '#00d4ff' : (Math.random() > 0.5 ? '#a855f7' : '#22c55e');
             }
             update() {
                 this.x += this.vx;
                 this.y += this.vy;
+                // Gentle mouse drift interaction across all pages
+                const dx = mouseX - this.x;
+                const dy = mouseY - this.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 140 && dist > 1) {
+                    this.x -= (dx / dist) * 0.35;
+                    this.y -= (dy / dist) * 0.35;
+                }
                 if (this.x < 0 || this.x > canvas.width ||
                     this.y < 0 || this.y > canvas.height) this.reset();
             }
             draw() {
                 ctx.beginPath();
                 ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fillStyle = this.color;
-                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = isLightMode()
+                    ? (this.color === '#00d4ff' ? '#0284c7' : (this.color === '#a855f7' ? '#7c3aed' : '#16a34a'))
+                    : this.color;
+                ctx.globalAlpha = isLightMode() ? this.alpha * 0.55 : this.alpha;
                 ctx.fill();
                 ctx.globalAlpha = 1;
             }
@@ -87,6 +127,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Draw connections between nearby particles
         function drawConnections() {
+            const lineColor = isLightMode() ? '#0284c7' : '#00d4ff';
+            const lineOpacity = isLightMode() ? 0.1 : 0.15;
             for (let i = 0; i < particles.length; i++) {
                 for (let j = i + 1; j < particles.length; j++) {
                     const dx = particles[i].x - particles[j].x;
@@ -96,8 +138,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         ctx.beginPath();
                         ctx.moveTo(particles[i].x, particles[i].y);
                         ctx.lineTo(particles[j].x, particles[j].y);
-                        ctx.strokeStyle = '#00d4ff';
-                        ctx.globalAlpha = (1 - dist / 120) * 0.15;
+                        ctx.strokeStyle = lineColor;
+                        ctx.globalAlpha = (1 - dist / 120) * lineOpacity;
                         ctx.lineWidth = 0.5;
                         ctx.stroke();
                         ctx.globalAlpha = 1;
@@ -149,7 +191,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 5000);
     }
 
-    // ── Scroll Reveal (generic) ───────────────────────────
+    // ── Scroll Reveal (generic fallback) ──────────────────
     const revealObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
@@ -159,8 +201,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
 
-    document.querySelectorAll('.ov-card, .project-card, .skill-card, .tl-card-inner').forEach((el, i) => {
-        el.classList.add('reveal');
+    document.querySelectorAll('.reveal').forEach((el, i) => {
         el.style.transitionDelay = `${i * 60}ms`;
         revealObserver.observe(el);
     });

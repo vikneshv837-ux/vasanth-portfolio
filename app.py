@@ -172,7 +172,7 @@ qualifications = [
         'title': 'Full Stack Web Development',
         'institution': 'Elysium Academy',
         'year': '2025',
-        'description': 'Learned HTML, CSS, JavaScript, Python, Django, and MySQL, building hands-on web application projects.',
+        'description': 'Completed the Full Stack Web Development course. Learned HTML, CSS, JavaScript, Python, Django, and MySQL, and built hands-on web application projects.',
         'icon': '🏆'
     }, 
     {
@@ -181,6 +181,22 @@ qualifications = [
         'institution': 'VCFE Global Solutions',
         'year': '2026',
         'description': 'Worked as a Full Stack Developer Intern for 3 months. Worked on live projects using React, Firebase, .NET Core, and MSSQL.',
+        'icon': '💼'
+    },
+    {
+        'type': 'certification',
+        'title': 'Digital Marketing & SEO Course',
+        'institution': 'Elysium Academy',
+        'year': '2026 (3 Months)',
+        'description': 'Completed the 3-month Digital Marketing & SEO course. Learned On-Page, Off-Page, and Technical SEO, Google Analytics, Google Search Console, and SEO tools including Ubersuggest, Ahrefs, and Semrush.',
+        'icon': '🏆'
+    },
+    {
+        'type': 'experience',
+        'title': 'SEO Executive',
+        'institution': 'Raminfotech Laptop Service Chennai Pvt. Ltd.',
+        'year': '07/09/2026 – Present',
+        'description': 'Joined on 07/09/2026 and currently working as an SEO Executive.',
         'icon': '💼'
     },
 ]

@@ -12,6 +12,22 @@
             <p class="section-sub">My academic background, certifications, and professional experience.</p>
         </div>
 
+        <!-- Journey Stats Mini Strip -->
+        <div class="tl-stats-strip">
+            <span class="tl-stat-pill tl-stat-edu">
+                <span class="tl-stat-dot"></span>
+                {{ qualifications | selectattr('type', 'equalto', 'education') | list | length }} Education
+            </span>
+            <span class="tl-stat-pill tl-stat-cert">
+                <span class="tl-stat-dot"></span>
+                {{ qualifications | selectattr('type', 'equalto', 'certification') | list | length }} Certifications
+            </span>
+            <span class="tl-stat-pill tl-stat-exp">
+                <span class="tl-stat-dot"></span>
+                {{ qualifications | selectattr('type', 'equalto', 'experience') | list | length }} Experience
+            </span>
+        </div>
+
         <!-- Timeline Filter -->
         <div class="filter-tabs" style="margin-bottom: 3.5rem;">
             <button class="tab-btn active" data-filter="all">All</button>
@@ -23,9 +39,12 @@
         <!-- Timeline -->
         <div class="timeline" id="timeline">
             {% for q in qualifications %}
-            <div class="timeline-item" data-type="{{ q.type }}">
+            {% set is_current = 'Present' in q.year %}
+            <div class="timeline-item type-{{ q.type }}{% if is_current %} is-current{% endif %}" data-type="{{ q.type }}">
                 <div class="timeline-connector">
-                    <div class="timeline-dot">{{ q.icon }}</div>
+                    <div class="timeline-dot">
+                        <span class="timeline-dot-icon">{{ q.icon }}</span>
+                    </div>
                     {% if not loop.last %}
                     <div class="timeline-line"></div>
                     {% endif %}
@@ -37,9 +56,14 @@
                                 <span class="tl-type-badge tl-{{ q.type }}">{{ q.type | capitalize }}</span>
                                 <h3 class="tl-title">{{ q.title }}</h3>
                             </div>
-                            <div class="tl-year">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20 3h-1V1h-2v2H7V1H5v2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 18H4V8h16v13z"/></svg>
-                                {{ q.year }}
+                            <div class="tl-meta-right">
+                                {% if is_current %}
+                                <span class="tl-live-badge"><span class="tl-live-dot"></span>Current</span>
+                                {% endif %}
+                                <div class="tl-year">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20 3h-1V1h-2v2H7V1H5v2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 18H4V8h16v13z"/></svg>
+                                    {{ q.year }}
+                                </div>
                             </div>
                         </div>
                         <div class="tl-institution">
@@ -60,31 +84,74 @@
 
 {% block extra_js %}
 <script>
-// Timeline filter
+const timelineItems = Array.from(document.querySelectorAll('.timeline-item'));
+const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function showTimelineItem(item, delay) {
+    clearTimeout(item._tlTimer);
+    item.style.setProperty('--tl-delay', `${delay}ms`);
+    item.classList.add('tl-visible');
+}
+
+function hideTimelineItem(item) {
+    clearTimeout(item._tlTimer);
+    item.classList.remove('tl-visible');
+    item.style.setProperty('--tl-delay', '0ms');
+}
+
+if (!prefersReduced) {
+    const tlObs = new IntersectionObserver((entries) => {
+        let batch = 0;
+        entries.forEach(entry => {
+            const item = entry.target;
+            if (item.style.display === 'none') return;
+            if (entry.isIntersecting) {
+                const delay = Math.min(batch * 130, 390);
+                batch++;
+                showTimelineItem(item, delay);
+            } else if (entry.boundingClientRect.top > window.innerHeight * 0.92) {
+                hideTimelineItem(item);
+            }
+        });
+    }, { threshold: 0.1 });
+
+    timelineItems.forEach(item => {
+        tlObs.observe(item);
+        // Immediately animate items already inside viewport on load
+        const rect = item.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) {
+            showTimelineItem(item, 80);
+        }
+    });
+} else {
+    timelineItems.forEach(item => item.classList.add('tl-visible'));
+}
+
+// Timeline filter with smooth re-cascade
 document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', function() {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         this.classList.add('active');
         const filter = this.dataset.filter;
-        document.querySelectorAll('.timeline-item').forEach((item, i) => {
+        const visibleItems = [];
+        timelineItems.forEach(item => {
             const show = filter === 'all' || item.dataset.type === filter;
             item.style.display = show ? 'grid' : 'none';
+            if (show) {
+                hideTimelineItem(item);
+                visibleItems.push(item);
+            }
         });
-    });
-});
-
-// Scroll reveal for timeline items
-const tlObs = new IntersectionObserver((entries) => {
-    entries.forEach((entry, i) => {
-        if (entry.isIntersecting) {
-            setTimeout(() => {
-                entry.target.classList.add('tl-visible');
-            }, i * 100);
-            tlObs.unobserve(entry.target);
+        if (!prefersReduced) {
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    visibleItems.forEach((item, i) => showTimelineItem(item, i * 110));
+                });
+            });
+        } else {
+            visibleItems.forEach(item => item.classList.add('tl-visible'));
         }
     });
-}, { threshold: 0.15 });
-
-document.querySelectorAll('.timeline-item').forEach(item => tlObs.observe(item));
+});
 </script>
 {% endblock %}

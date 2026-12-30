@@ -23,10 +23,22 @@
 
             <div class="skills-grid">
                 {% for skill in group.skills %}
-                <div class="skill-card" data-level="{{ skill.level }}">
+                <div class="skill-card" data-level="{{ skill.level }}" style="--skill-color: {{ skill.color }};">
+                    <!-- Corner HUD brackets -->
+                    <span class="hud-corner hud-tl"></span>
+                    <span class="hud-corner hud-br"></span>
+
                     <div class="skill-header">
-                        <div class="skill-icon-wrap" style="background: {{ skill.color }}18;">
-                            <span class="skill-icon">{{ skill.icon }}</span>
+                        <div class="skill-ring-wrap">
+                            <svg class="skill-ring" viewBox="0 0 60 60" aria-hidden="true">
+                                <circle class="skill-ring-track" cx="30" cy="30" r="26"></circle>
+                                <circle class="skill-ring-fill" cx="30" cy="30" r="26"
+                                        data-percent="{{ skill.level }}"
+                                        style="stroke: {{ skill.color }};"></circle>
+                            </svg>
+                            <div class="skill-icon-wrap" style="background: {{ skill.color }}18;">
+                                <span class="skill-icon">{{ skill.icon }}</span>
+                            </div>
                         </div>
                         <div class="skill-info">
                             <h3 class="skill-name">{{ skill.name }}</h3>
@@ -36,19 +48,19 @@
                     <div class="skill-bar-wrap">
                         <div class="skill-bar-bg">
                             <div class="skill-bar-fill" data-width="{{ skill.level }}"
-                                 style="background: linear-gradient(90deg, {{ skill.color }}, {{ skill.color }}88);">
+                                 style="background: linear-gradient(90deg, {{ skill.color }}bb, {{ skill.color }});">
                             </div>
                         </div>
                     </div>
                     <div class="skill-level-label">
                         {% if skill.level >= 90 %}
-                            <span style="color: #22c55e;">Expert</span>
+                            <span class="level-badge" style="--lvl: #22c55e;">Expert</span>
                         {% elif skill.level >= 80 %}
-                            <span style="color: #00d4ff;">Advanced</span>
+                            <span class="level-badge" style="--lvl: #00d4ff;">Advanced</span>
                         {% elif skill.level >= 70 %}
-                            <span style="color: #a855f7;">Proficient</span>
+                            <span class="level-badge" style="--lvl: #a855f7;">Proficient</span>
                         {% else %}
-                            <span style="color: #f59e0b;">Intermediate</span>
+                            <span class="level-badge" style="--lvl: #f59e0b;">Intermediate</span>
                         {% endif %}
                     </div>
                 </div>
@@ -61,7 +73,7 @@
         <div class="tech-strip-section">
             <p class="section-label" style="margin-bottom:1.5rem;"><span>//</span> also familiar with</p>
             <div class="tech-strip">
-                {% set extras = ['Git & GitHub', 'REST APIs', 'PostgreSQL', 'SQLite', 'Linux', 'VS Code', 'Postman', 'Bootstrap', 'Jinja2', 'JSON', 'Agile / Scrum', 'CI/CD Basics', 'Facebook Ads', 'Instagram Marketing', 'YouTube Ads', 'Content Marketing', 'Meta Tags Optimization', 'Sitemap & Robots.txt', 'Page Speed Optimization'] %}
+                {% set extras = ['Git & GitHub', 'REST APIs', 'PostgreSQL', 'SQLite', 'Linux', 'VS Code', 'Postman', 'Bootstrap', 'Jinja2', 'JSON', 'Agile / Scrum', 'CI/CD Basics', 'Facebook Ads', 'Instagram Marketing', 'YouTube Ads', 'Content Marketing', 'Meta Tags Optimization', 'Sitemap & Robots.txt', 'Page Speed Optimization', 'Ubersuggest', 'Ahrefs', 'Semrush'] %}
                 {% for tech in extras %}
                     <span class="tech-pill">{{ tech }}</span>
                 {% endfor %}
@@ -75,36 +87,144 @@
 
 {% block extra_js %}
 <script>
-// Animate progress bars when visible
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            const card = entry.target;
-            const bar = card.querySelector('.skill-bar-fill');
-            const pct = card.querySelector('.skill-percent');
-            const target = parseInt(bar.dataset.width);
-            let current = 0;
+const CIRC = 2 * Math.PI * 26; // r = 26 -> ~163.36
+const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-            bar.style.width = '0%';
-            setTimeout(() => {
-                bar.style.transition = 'width 1.2s cubic-bezier(0.4, 0, 0.2, 1)';
-                bar.style.width = target + '%';
-            }, 150);
+function animateSkillCard(card, delay) {
+    const bar = card.querySelector('.skill-bar-fill');
+    const ring = card.querySelector('.skill-ring-fill');
+    const pct = card.querySelector('.skill-percent');
+    const target = parseInt(card.dataset.level, 10);
 
-            const countUp = setInterval(() => {
-                if (current < target) {
-                    current += 2;
-                    pct.textContent = Math.min(current, target) + '%';
-                } else {
-                    clearInterval(countUp);
-                }
-            }, 25);
+    clearInterval(card._countTimer);
+    clearTimeout(card._startTimer);
 
-            observer.unobserve(card);
+    card.style.setProperty('--stagger', `${delay}ms`);
+    card.classList.add('in-view');
+
+    if (ring) {
+        ring.style.strokeDasharray = CIRC;
+        ring.style.strokeDashoffset = CIRC - (CIRC * target) / 100;
+    }
+
+    card._startTimer = setTimeout(() => {
+        if (bar) bar.style.width = target + '%';
+        let current = 0;
+        const step = Math.max(1, target / 35);
+        card._countTimer = setInterval(() => {
+            current += step;
+            if (current >= target) {
+                pct.textContent = target + '%';
+                clearInterval(card._countTimer);
+            } else {
+                pct.textContent = Math.round(current) + '%';
+            }
+        }, 22);
+    }, delay + 140);
+}
+
+function resetSkillCard(card) {
+    const bar = card.querySelector('.skill-bar-fill');
+    const ring = card.querySelector('.skill-ring-fill');
+    const pct = card.querySelector('.skill-percent');
+    clearInterval(card._countTimer);
+    clearTimeout(card._startTimer);
+    card.classList.remove('in-view');
+    if (bar) bar.style.width = '0%';
+    if (ring) {
+        ring.style.strokeDasharray = CIRC;
+        ring.style.strokeDashoffset = CIRC;
+    }
+    if (pct) pct.textContent = '0%';
+}
+
+if (!prefersReduced) {
+    // Initialize rings closed
+    document.querySelectorAll('.skill-ring-fill').forEach(ring => {
+        ring.style.strokeDasharray = CIRC;
+        ring.style.strokeDashoffset = CIRC;
+    });
+
+    // Category header drawing line reveal
+    const headerObs = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('in-view');
+            } else if (entry.boundingClientRect.top > window.innerHeight * 0.92) {
+                entry.target.classList.remove('in-view');
+            }
+        });
+    }, { threshold: 0.25 });
+    document.querySelectorAll('.category-header').forEach(h => headerObs.observe(h));
+
+    // Observe parent .skills-grid (NOT clipped .skill-card!) so IntersectionObserver always fires cleanly
+    function revealGrid(grid) {
+        if (grid.dataset.revealed === '1') return;
+        grid.dataset.revealed = '1';
+        const cards = grid.querySelectorAll('.skill-card');
+        cards.forEach((card, i) => {
+            const delay = (i % 4) * 90;
+            animateSkillCard(card, delay);
+        });
+    }
+
+    function resetGrid(grid) {
+        if (grid.dataset.revealed !== '1') return;
+        grid.dataset.revealed = '0';
+        grid.querySelectorAll('.skill-card').forEach(card => resetSkillCard(card));
+    }
+
+    const gridObs = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            const grid = entry.target;
+            if (entry.isIntersecting) {
+                revealGrid(grid);
+            } else if (entry.boundingClientRect.top > window.innerHeight * 0.95) {
+                resetGrid(grid);
+            }
+        });
+    }, { threshold: 0.05 });
+
+    document.querySelectorAll('.skills-grid').forEach(grid => {
+        gridObs.observe(grid);
+        // Immediately reveal grids already visible on screen at load
+        const rect = grid.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) {
+            revealGrid(grid);
         }
     });
-}, { threshold: 0.3 });
 
-document.querySelectorAll('.skill-card').forEach(card => observer.observe(card));
+    // Wave pop-in for "Also Familiar With" pills
+    const strip = document.querySelector('.tech-strip');
+    const pills = document.querySelectorAll('.tech-pill');
+    if (strip && pills.length) {
+        pills.forEach((pill, i) => pill.style.setProperty('--pill-delay', `${i * 35}ms`));
+        const stripObs = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    pills.forEach(p => p.classList.add('in-view'));
+                } else if (entry.boundingClientRect.top > window.innerHeight * 0.95) {
+                    pills.forEach(p => p.classList.remove('in-view'));
+                }
+            });
+        }, { threshold: 0.15 });
+        stripObs.observe(strip);
+    }
+} else {
+    document.querySelectorAll('.category-header, .tech-pill').forEach(el => el.classList.add('in-view'));
+    document.querySelectorAll('.skill-card').forEach(card => {
+        const target = parseInt(card.dataset.level, 10);
+        card.classList.add('in-view');
+        const bar = card.querySelector('.skill-bar-fill');
+        const ring = card.querySelector('.skill-ring-fill');
+        const pct = card.querySelector('.skill-percent');
+        if (bar) bar.style.width = target + '%';
+        if (ring) {
+            ring.style.strokeDasharray = CIRC;
+            ring.style.strokeDashoffset = CIRC - (CIRC * target) / 100;
+        }
+        if (pct) pct.textContent = target + '%';
+    });
+}
 </script>
 {% endblock %}

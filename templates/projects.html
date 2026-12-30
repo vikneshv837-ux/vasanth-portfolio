@@ -24,7 +24,7 @@
         <!-- Projects Grid -->
         <div class="projects-grid" id="projectsGrid">
             {% for project in projects %}
-            <div class="project-card" data-category="{{ project.category }}">
+            <div class="project-card" data-category="{{ project.category }}" style="--proj-color: {{ project.color }};">
                 <div class="project-card-inner">
 
                     <!-- Top bar with colored accent -->
@@ -70,22 +70,100 @@
 
 {% block extra_js %}
 <script>
-// Filter tabs
+const projectCards = Array.from(document.querySelectorAll('.project-card'));
+const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function resetCardState(card, delayMs) {
+    clearTimeout(card._delayTimer);
+    card.classList.remove('in-view', 'tilting');
+    card.style.setProperty('--stagger', `${delayMs}ms`);
+    card.style.transitionDelay = `${delayMs}ms`;
+    card.style.setProperty('--rx', '0deg');
+    card.style.setProperty('--ry', '0deg');
+}
+
+function revealVisibleCards(cards) {
+    cards.forEach((card, i) => {
+        const delay = (i % 3) * 120;
+        card.style.setProperty('--stagger', `${delay}ms`);
+        card.style.transitionDelay = `${delay}ms`;
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                card.classList.add('in-view');
+                card._delayTimer = setTimeout(() => { card.style.transitionDelay = '0ms'; }, 1000 + delay);
+            });
+        });
+    });
+}
+
+if (!prefersReduced) {
+    // Per-card scroll reveal (replays cleanly when scrolling back up above)
+    const projObserver = new IntersectionObserver((entries) => {
+        let batchIndex = 0;
+        entries.forEach(entry => {
+            const card = entry.target;
+            if (card.style.display === 'none') return;
+            if (entry.isIntersecting) {
+                const delay = (batchIndex % 3) * 130;
+                batchIndex++;
+                card.style.setProperty('--stagger', `${delay}ms`);
+                card.style.transitionDelay = `${delay}ms`;
+                card.classList.add('in-view');
+                clearTimeout(card._delayTimer);
+                card._delayTimer = setTimeout(() => { card.style.transitionDelay = '0ms'; }, 1050 + delay);
+            } else if (entry.boundingClientRect.top > window.innerHeight * 0.9) {
+                resetCardState(card, 0);
+            }
+        });
+    }, { threshold: 0.12 });
+
+    projectCards.forEach(card => projObserver.observe(card));
+
+    // Interactive 3D tilt + mouse-tracking neon spotlight
+    projectCards.forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+            if (!card.classList.contains('in-view')) return;
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const rotY = ((x / rect.width) - 0.5) * 10;
+            const rotX = (0.5 - (y / rect.height)) * 10;
+            card.classList.add('tilting');
+            card.style.setProperty('--mx', `${x}px`);
+            card.style.setProperty('--my', `${y}px`);
+            card.style.setProperty('--rx', `${rotX.toFixed(2)}deg`);
+            card.style.setProperty('--ry', `${rotY.toFixed(2)}deg`);
+        });
+        card.addEventListener('mouseleave', () => {
+            card.classList.remove('tilting');
+            card.style.setProperty('--rx', '0deg');
+            card.style.setProperty('--ry', '0deg');
+        });
+    });
+} else {
+    projectCards.forEach(card => card.classList.add('in-view'));
+}
+
+// Filter tabs with smooth 3D re-cascade
 document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', function() {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         this.classList.add('active');
         const filter = this.dataset.filter;
-        document.querySelectorAll('.project-card').forEach((card, i) => {
+        const shown = [];
+        projectCards.forEach(card => {
             const show = filter === 'all' || card.dataset.category === filter;
             card.style.display = show ? '' : 'none';
             if (show) {
-                card.style.animationDelay = `${i * 80}ms`;
-                card.classList.remove('fade-in');
-                void card.offsetWidth;
-                card.classList.add('fade-in');
+                resetCardState(card, 0);
+                shown.push(card);
             }
         });
+        if (!prefersReduced) {
+            revealVisibleCards(shown);
+        } else {
+            shown.forEach(card => card.classList.add('in-view'));
+        }
     });
 });
 </script>

@@ -8,6 +8,15 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('portfolio-theme') === 'light') {
+                    document.documentElement.setAttribute('data-theme', 'light');
+                }
+            } catch (e) {}
+        })();
+    </script>
     {% block extra_css %}{% endblock %}
 </head>
 <body>
@@ -15,6 +24,14 @@
     <!-- Custom Cursor -->
     <div class="cursor" id="cursor"></div>
     <div class="cursor-follower" id="cursorFollower"></div>
+
+    <!-- Animated Ambient Background (All Pages) -->
+    <div class="bg-ambient" aria-hidden="true">
+        <span class="bg-orb bg-orb-1"></span>
+        <span class="bg-orb bg-orb-2"></span>
+        <span class="bg-orb bg-orb-3"></span>
+        <div class="bg-grid-drift"></div>
+    </div>
 
     <!-- Particle Canvas Background -->
     <canvas id="particleCanvas"></canvas>
@@ -28,42 +45,53 @@
                 <span class="logo-bracket">/&gt;</span>
             </a>
 
-            <button class="nav-hamburger" id="hamburger" aria-label="Toggle menu">
-                <span></span><span></span><span></span>
-            </button>
+            <div class="nav-right">
+                <ul class="nav-links" id="navLinks">
+                    <li>
+                        <a href="{{ url_for('home') }}"
+                           class="nav-link {% if request.endpoint == 'home' %}active{% endif %}">
+                            <span class="nav-num">01.</span> Home
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('projects_page') }}"
+                           class="nav-link {% if request.endpoint == 'projects_page' %}active{% endif %}">
+                            <span class="nav-num">02.</span> Projects
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('skills_page') }}"
+                           class="nav-link {% if request.endpoint == 'skills_page' %}active{% endif %}">
+                            <span class="nav-num">03.</span> Skills
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('qualification') }}"
+                           class="nav-link {% if request.endpoint == 'qualification' %}active{% endif %}">
+                            <span class="nav-num">04.</span> Qualification
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('contact') }}"
+                           class="nav-link {% if request.endpoint == 'contact' %}active{% endif %}">
+                            <span class="nav-num">05.</span> Contact
+                        </a>
+                    </li>
+                </ul>
 
-            <ul class="nav-links" id="navLinks">
-                <li>
-                    <a href="{{ url_for('home') }}"
-                       class="nav-link {% if request.endpoint == 'home' %}active{% endif %}">
-                        <span class="nav-num">01.</span> Home
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ url_for('projects_page') }}"
-                       class="nav-link {% if request.endpoint == 'projects_page' %}active{% endif %}">
-                        <span class="nav-num">02.</span> Projects
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ url_for('skills_page') }}"
-                       class="nav-link {% if request.endpoint == 'skills_page' %}active{% endif %}">
-                        <span class="nav-num">03.</span> Skills
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ url_for('qualification') }}"
-                       class="nav-link {% if request.endpoint == 'qualification' %}active{% endif %}">
-                        <span class="nav-num">04.</span> Qualification
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ url_for('contact') }}"
-                       class="nav-link {% if request.endpoint == 'contact' %}active{% endif %}">
-                        <span class="nav-num">05.</span> Contact
-                    </a>
-                </li>
-            </ul>
+                <!-- Night / Morning Theme Switch -->
+                <button type="button" class="theme-switch" id="themeToggle"
+                        role="switch" aria-checked="false" aria-label="Toggle Night and Morning mode"
+                        title="Switch Night / Morning mode">
+                    <span class="switch-icon switch-moon" aria-hidden="true">🌙</span>
+                    <span class="switch-icon switch-sun" aria-hidden="true">☀️</span>
+                    <span class="switch-thumb" aria-hidden="true"></span>
+                </button>
+
+                <button class="nav-hamburger" id="hamburger" aria-label="Toggle menu">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
         </div>
     </nav>
 
